@@ -140,6 +140,12 @@ input:focus,select:focus{border-color:#4F8EF7}
 .stats-row{display:flex;justify-content:center;gap:32px;flex-wrap:wrap}
 .proj-box{background:#0D1520;border-radius:12px;padding:12px 20px;display:inline-block;margin-top:16px;text-align:center}
 .chart-wrap{position:relative;width:100%}
+/* Recorrentes */
+.rec-item{background:#0D1520;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.rec-pending{background:#111C2A;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px;margin-bottom:10px;border-left:3px solid #F7C94F}
+.btn-confirm{background:#5EBA7D;color:#fff;border:none;border-radius:8px;padding:7px 14px;font-size:12px;cursor:pointer;font-weight:bold;font-family:inherit;white-space:nowrap}
+.btn-skip{background:transparent;color:#5A6A7A;border:1px solid #1E2A3A;border-radius:8px;padding:7px 14px;font-size:12px;cursor:pointer;font-family:inherit;white-space:nowrap}
+
 </style>
 </head>
 <body>
@@ -222,6 +228,7 @@ input:focus,select:focus{border-color:#4F8EF7}
     <button class="nav-btn" onclick="goTab('poupanca')"><span class="ni">🏠</span>Nova Casa</button>
     <button class="nav-btn" onclick="goTab('adicionar')"><span class="ni">➕</span>Adicionar</button>
     <button class="nav-btn" onclick="goTab('gastos')"><span class="ni">📋</span>Gastos</button>
+    <button class="nav-btn" onclick="goTab('recorrentes')"><span class="ni">🔁</span>Fixos</button>
   </nav>
 
   <main>
@@ -357,6 +364,82 @@ input:focus,select:focus{border-color:#4F8EF7}
       </div>
       <div id="gastos-list"></div>
     </div>
+
+    <!-- RECORRENTES -->
+    <div class="tab" id="tab-recorrentes">
+      <div class="pg-title">🔁 Gastos Fixos Mensais</div>
+
+      <!-- Aviso pendentes -->
+      <div id="rec-alert" style="display:none;background:#1A2A1A;border:1px solid #2A5A2A;border-radius:14px;padding:16px;margin-bottom:16px">
+        <div style="color:#5EBA7D;font-size:14px;font-weight:bold;margin-bottom:12px">📋 Pendentes para confirmar este mês</div>
+        <div id="rec-pending-list"></div>
+      </div>
+
+      <!-- Adicionar recorrente -->
+      <div class="card">
+        <div class="card-title">➕ Novo gasto fixo</div>
+        <div class="field-row">
+          <div style="flex:2"><label>Descrição *</label><input type="text" id="rec-desc" placeholder="Ex: Aluguel, Netflix…"/></div>
+          <div style="flex:1"><label>Valor *</label><input type="text" id="rec-valor" placeholder="0,00" inputmode="decimal"/></div>
+        </div>
+        <div class="field-row">
+          <div>
+            <label>Quem paga</label>
+            <div class="owner-row">
+              <button class="owner-btn" id="rec-own-jilmar" onclick="recSelectOwner('jilmar')" style="border-color:#4F8EF7;color:#4F8EF7;font-weight:bold;background:#4F8EF718">👨 Jilmar</button>
+              <button class="owner-btn" id="rec-own-natalia" onclick="recSelectOwner('natalia')">👩 Natália</button>
+            </div>
+          </div>
+          <div>
+            <label>Dia do mês</label>
+            <input type="number" id="rec-dia" placeholder="Ex: 5" min="1" max="31"/>
+          </div>
+        </div>
+        <div class="field">
+          <label>Categoria</label>
+          <div class="cat-grid" id="rec-cat-grid"></div>
+        </div>
+        <button class="btn" onclick="addRecorrente()">Salvar gasto fixo 🔁</button>
+      </div>
+
+      <!-- Lista de recorrentes -->
+      <div id="rec-list-wrap" style="display:none">
+        <div class="card">
+          <div class="card-title">Seus gastos fixos</div>
+          <div id="rec-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EDIT MODAL -->
+    <div id="edit-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:500;display:none;align-items:center;justify-content:center;padding:16px">
+      <div style="background:#111C2A;border-radius:20px;padding:24px 20px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto">
+        <div style="font-size:16px;font-weight:bold;color:#E0D8C8;margin-bottom:18px">✏️ Editar Gasto</div>
+        <div class="field-row">
+          <div style="flex:2"><label>Descrição *</label><input type="text" id="edit-desc" placeholder="Descrição"/></div>
+          <div style="flex:1"><label>Valor *</label><input type="text" id="edit-valor" placeholder="0,00" inputmode="decimal"/></div>
+        </div>
+        <div class="field-row">
+          <div>
+            <label>Quem pagou</label>
+            <div class="owner-row">
+              <button class="owner-btn" id="edit-own-jilmar" onclick="editSelectOwner('jilmar')">👨 Jilmar</button>
+              <button class="owner-btn" id="edit-own-natalia" onclick="editSelectOwner('natalia')">👩 Natália</button>
+            </div>
+          </div>
+          <div><label>Data</label><input type="date" id="edit-data"/></div>
+        </div>
+        <div class="field">
+          <label>Categoria</label>
+          <div class="cat-grid" id="edit-cat-grid"></div>
+        </div>
+        <div class="field"><label>Nota</label><input type="text" id="edit-nota" placeholder="Observação…"/></div>
+        <div style="display:flex;gap:10px;margin-top:4px">
+          <button class="btn" onclick="saveEdit()">Salvar alterações</button>
+          <button class="btn-ghost" onclick="closeEdit()">Cancelar</button>
+        </div>
+      </div>
+    </div>
   </main>
 </div>
 
@@ -368,20 +451,22 @@ const OWNERS = [
   {id:'natalia',name:'Natália',emoji:'👩', color:'#F76FB0'},
 ];
 const CATEGORIES = [
-  {id:'moradia',    label:'Moradia',    icon:'🏠', color:'#C17F5A'},
-  {id:'alimentacao',label:'Alimentação',icon:'🛒', color:'#5EBA7D'},
-  {id:'transporte', label:'Transporte', icon:'🚗', color:'#4F8EF7'},
-  {id:'saude',      label:'Saúde',      icon:'💊', color:'#A06DC8'},
-  {id:'lazer',      label:'Lazer',      icon:'🎬', color:'#F7C94F'},
-  {id:'educacao',   label:'Educação',   icon:'📚', color:'#5EBAB7'},
-  {id:'vestuario',  label:'Vestuário',  icon:'👔', color:'#E07850'},
-  {id:'outros',     label:'Outros',     icon:'📦', color:'#8090A0'},
+  {id:'moradia',       label:'Moradia',        icon:'🏠', color:'#C17F5A'},
+  {id:'alimentacao',   label:'Alimentação',    icon:'🛒', color:'#5EBA7D'},
+  {id:'transporte',    label:'Transporte',     icon:'🚗', color:'#4F8EF7'},
+  {id:'saude',         label:'Saúde',          icon:'💊', color:'#A06DC8'},
+  {id:'lazer',         label:'Lazer',          icon:'🎬', color:'#F7C94F'},
+  {id:'educacao',      label:'Educação',       icon:'📚', color:'#5EBAB7'},
+  {id:'vestuario',     label:'Vestuário',      icon:'👔', color:'#E07850'},
+  {id:'cartao',        label:'Cartão Crédito', icon:'💳', color:'#E05A8A'},
+  {id:'autocuidado',   label:'Auto Cuidado',   icon:'💆', color:'#7BC8A4'},
+  {id:'outros',        label:'Outros',         icon:'📦', color:'#8090A0'},
 ];
 const MONTHS_PT   = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 const MONTHS_FULL = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 
 // ═══ State ═══════════════════════════════════════════════════════
-let state = {salarios:{jilmar:0,natalia:0}, expenses:[], savings:[]};
+let state = {salarios:{jilmar:0,natalia:0}, expenses:[], savings:[], recorrentes:[]};
 let db = null;
 let localMode = false;
 let selectedCat = 'alimentacao';
@@ -445,13 +530,15 @@ function startFirebaseSync() {
   db.ref('casagastos').on('value', snap => {
     const data = snap.val();
     if(data) {
-      state.salarios = data.salarios || {jilmar:0,natalia:0};
-      state.expenses = data.expenses ? Object.values(data.expenses) : [];
-      state.savings  = data.savings  ? Object.values(data.savings)  : [];
+      state.salarios    = data.salarios    || {jilmar:0,natalia:0};
+      state.expenses    = data.expenses    ? Object.values(data.expenses)    : [];
+      state.savings     = data.savings     ? Object.values(data.savings)     : [];
+      state.recorrentes = data.recorrentes ? Object.values(data.recorrentes) : [];
     }
     setSyncStatus('ok');
     refreshCurrentTab();
     populateMonthSelects();
+    checkRecorrentesAlert();
   }, err => {
     setSyncStatus('err');
   });
@@ -466,10 +553,13 @@ function saveToFirebase() {
   state.expenses.forEach(e=>{ expObj[e.id]=e; });
   const savObj = {};
   state.savings.forEach(s=>{ savObj[s.id]=s; });
+  const recObj = {};
+  state.recorrentes.forEach(r=>{ recObj[r.id]=r; });
   db.ref('casagastos').set({
     salarios: state.salarios,
     expenses: expObj,
     savings: savObj,
+    recorrentes: recObj,
   }).then(()=>setSyncStatus('ok')).catch(()=>setSyncStatus('err'));
 }
 
@@ -514,16 +604,17 @@ function goTab(name) {
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
   document.getElementById('tab-'+name).classList.add('active');
-  const idx=['dashboard','salarios','poupanca','adicionar','gastos'].indexOf(name);
+  const idx=['dashboard','salarios','poupanca','adicionar','gastos','recorrentes'].indexOf(name);
   if(idx>=0) document.querySelectorAll('.nav-btn')[idx].classList.add('active');
   refreshCurrentTab();
 }
 
 function refreshCurrentTab() {
-  if(activeTab==='dashboard') renderDashboard();
-  if(activeTab==='salarios')  renderSalarios();
-  if(activeTab==='poupanca')  renderPoupanca();
-  if(activeTab==='gastos')    renderGastos();
+  if(activeTab==='dashboard')   renderDashboard();
+  if(activeTab==='salarios')    renderSalarios();
+  if(activeTab==='poupanca')    renderPoupanca();
+  if(activeTab==='gastos')      renderGastos();
+  if(activeTab==='recorrentes') renderRecorrentes();
 }
 
 function populateMonthSelects() {
@@ -759,6 +850,192 @@ function exportPDF(){
       setTimeout(()=>[b1,b2].forEach(b=>{if(b){b.textContent='📄 Exportar PDF';b.classList.remove('done');}}),3000);
     }catch(e){console.error(e);[b1,b2].forEach(b=>{if(b)b.textContent='📄 Exportar PDF';});alert('Erro ao gerar PDF. Verifique a conexão.');}
   },100);
+}
+
+
+
+// ═══ EDITAR GASTO ════════════════════════════════════════════════
+let editingId = null;
+let editCat   = 'alimentacao';
+let editOwner = 'jilmar';
+
+function openEdit(id) {
+  const e = state.expenses.find(x=>x.id===id);
+  if(!e) return;
+  editingId = id;
+  editCat   = e.categoria;
+  editOwner = e.quem || 'jilmar';
+  document.getElementById('edit-desc').value  = e.descricao;
+  document.getElementById('edit-valor').value = String(e.valor).replace('.',',');
+  document.getElementById('edit-data').value  = e.data;
+  document.getElementById('edit-nota').value  = e.nota||'';
+  buildEditCatGrid();
+  editSelectOwner(editOwner);
+  document.getElementById('edit-modal').style.display='flex';
+  document.body.style.overflow='hidden';
+}
+function closeEdit() {
+  document.getElementById('edit-modal').style.display='none';
+  document.body.style.overflow='';
+  editingId=null;
+}
+function buildEditCatGrid() {
+  document.getElementById('edit-cat-grid').innerHTML = CATEGORIES.map(c=>`<button class="cat-btn" id="ec-btn-${c.id}" onclick="editSelectCat('${c.id}')" style="${c.id===editCat?'border-color:'+c.color+';background:'+c.color+'22':''}"><span style="font-size:18px">${c.icon}</span><span style="font-size:10px;color:${c.id===editCat?c.color:'#5A6A7A'}">${c.label}</span></button>`).join('');
+}
+function editSelectCat(id) {
+  editCat=id;
+  document.querySelectorAll('[id^="ec-btn-"]').forEach(b=>{b.style.borderColor='';b.style.background='';b.querySelector('span:last-child').style.color='#5A6A7A';});
+  const c=getCat(id),btn=document.getElementById('ec-btn-'+id);
+  if(btn){btn.style.borderColor=c.color;btn.style.background=c.color+'22';btn.querySelector('span:last-child').style.color=c.color;}
+}
+function editSelectOwner(id) {
+  editOwner=id;
+  ['jilmar','natalia'].forEach(oid=>{
+    const b=document.getElementById('edit-own-'+oid);
+    if(!b) return;
+    const o=getOwner(oid);
+    if(oid===id){b.style.borderColor=o.color;b.style.color=o.color;b.style.fontWeight='bold';b.style.background=o.color+'18';}
+    else{b.style.borderColor='';b.style.color='';b.style.fontWeight='';b.style.background='';}
+  });
+}
+function saveEdit() {
+  if(!editingId) return;
+  const v=parseFloat(String(document.getElementById('edit-valor').value).replace(',','.'));
+  const desc=document.getElementById('edit-desc').value.trim();
+  if(!desc||isNaN(v)||v<=0) return;
+  const idx=state.expenses.findIndex(x=>x.id===editingId);
+  if(idx>=0){
+    state.expenses[idx]={...state.expenses[idx],descricao:desc,valor:v,categoria:editCat,quem:editOwner,data:document.getElementById('edit-data').value,nota:document.getElementById('edit-nota').value};
+  }
+  saveToFirebase();
+  closeEdit();
+  renderGastos();
+}
+
+// ═══ RECORRENTES ══════════════════════════════════════════════════
+let recSelectedCat   = 'moradia';
+let recSelectedOwner = 'jilmar';
+
+function buildRecCatGrid() {
+  const grid = document.getElementById('rec-cat-grid');
+  if(!grid) return;
+  grid.innerHTML = CATEGORIES.map(c=>`<button class="cat-btn" id="rc-btn-${c.id}" onclick="recSelectCat('${c.id}')" style="${c.id===recSelectedCat?'border-color:'+c.color+';background:'+c.color+'22':''}"><span style="font-size:18px">${c.icon}</span><span style="font-size:10px;color:${c.id===recSelectedCat?c.color:'#5A6A7A'}">${c.label}</span></button>`).join('');
+}
+function recSelectCat(id) {
+  recSelectedCat = id;
+  document.querySelectorAll('[id^="rc-btn-"]').forEach(b=>{b.style.borderColor='';b.style.background='';b.querySelector('span:last-child').style.color='#5A6A7A';});
+  const c=getCat(id),btn=document.getElementById('rc-btn-'+id);
+  if(btn){btn.style.borderColor=c.color;btn.style.background=c.color+'22';btn.querySelector('span:last-child').style.color=c.color;}
+}
+function recSelectOwner(id) {
+  recSelectedOwner = id;
+  document.querySelectorAll('[id^="rec-own-"]').forEach(b=>{b.style.borderColor='';b.style.color='';b.style.fontWeight='';b.style.background='';});
+  const o=getOwner(id),btn=document.getElementById('rec-own-'+id);
+  if(btn){btn.style.borderColor=o.color;btn.style.color=o.color;btn.style.fontWeight='bold';btn.style.background=o.color+'18';}
+}
+function addRecorrente() {
+  const desc  = document.getElementById('rec-desc').value.trim();
+  const v     = parseFloat(String(document.getElementById('rec-valor').value).replace(',','.'));
+  const dia   = parseInt(document.getElementById('rec-dia').value)||1;
+  if(!desc||isNaN(v)||v<=0) return;
+  state.recorrentes.push({id:Date.now(),descricao:desc,valor:v,categoria:recSelectedCat,quem:recSelectedOwner,dia});
+  document.getElementById('rec-desc').value='';
+  document.getElementById('rec-valor').value='';
+  document.getElementById('rec-dia').value='';
+  saveToFirebase();
+  renderRecorrentes();
+}
+function removeRecorrente(id) {
+  state.recorrentes = state.recorrentes.filter(r=>r.id!==id);
+  saveToFirebase();
+  renderRecorrentes();
+}
+function confirmRecorrente(recId) {
+  const r = state.recorrentes.find(x=>x.id===recId);
+  if(!r) return;
+  const hoje = new Date();
+  const dataLanc = hoje.getFullYear()+'-'+String(hoje.getMonth()+1).padStart(2,'0')+'-'+String(r.dia).padStart(2,'0');
+  state.expenses.unshift({id:Date.now(),descricao:r.descricao,valor:r.valor,categoria:r.categoria,quem:r.quem,data:dataLanc,nota:'Recorrente'});
+  // Mark as confirmed this month
+  const mk = curMonth();
+  r.confirmados = r.confirmados||[];
+  if(!r.confirmados.includes(mk)) r.confirmados.push(mk);
+  saveToFirebase();
+  renderRecorrentes();
+}
+function skipRecorrente(recId) {
+  const r = state.recorrentes.find(x=>x.id===recId);
+  if(!r) return;
+  const mk = curMonth();
+  r.ignorados = r.ignorados||[];
+  if(!r.ignorados.includes(mk)) r.ignorados.push(mk);
+  saveToFirebase();
+  renderRecorrentes();
+}
+function renderRecorrentes() {
+  buildRecCatGrid();
+  const mk = curMonth();
+  // Pendentes = recorrentes que não foram confirmados nem ignorados este mês
+  const pendentes = state.recorrentes.filter(r=>{
+    const confirmados = r.confirmados||[];
+    const ignorados   = r.ignorados||[];
+    return !confirmados.includes(mk) && !ignorados.includes(mk);
+  });
+  const alertBox = document.getElementById('rec-alert');
+  const pendList = document.getElementById('rec-pending-list');
+  if(pendentes.length>0 && state.recorrentes.length>0) {
+    alertBox.style.display='';
+    pendList.innerHTML = pendentes.map(r=>{
+      const c=getCat(r.categoria),o=getOwner(r.quem||'jilmar');
+      return `<div class="rec-pending">
+        <div style="width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;background:${c.color}22;color:${c.color};flex-shrink:0">${c.icon}</div>
+        <div style="flex:1">
+          <div style="color:#E0D8C8;font-size:13px;font-weight:bold">${r.descricao}</div>
+          <div style="color:#5A6A7A;font-size:11px">${fmt(r.valor)} · dia ${r.dia} · ${o.emoji} ${o.name}</div>
+        </div>
+        <button class="btn-confirm" onclick="confirmRecorrente(${r.id})">✓ Confirmar</button>
+        <button class="btn-skip" onclick="skipRecorrente(${r.id})" style="margin-left:6px">Pular</button>
+      </div>`;
+    }).join('');
+  } else {
+    alertBox.style.display='none';
+  }
+  // Lista completa
+  const wrap = document.getElementById('rec-list-wrap');
+  const list = document.getElementById('rec-list');
+  if(state.recorrentes.length>0) {
+    wrap.style.display='';
+    list.innerHTML = state.recorrentes.map(r=>{
+      const c=getCat(r.categoria),o=getOwner(r.quem||'jilmar');
+      const confirmadoMes = (r.confirmados||[]).includes(mk);
+      const ignoradoMes   = (r.ignorados||[]).includes(mk);
+      const status = confirmadoMes?'<span style="color:#5EBA7D;font-size:11px">✓ Confirmado</span>':ignoradoMes?'<span style="color:#5A6A7A;font-size:11px">— Pulado</span>':'<span style="color:#F7C94F;font-size:11px">⏳ Pendente</span>';
+      return `<div class="rec-item">
+        <div style="width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;background:${c.color}22;color:${c.color};flex-shrink:0">${c.icon}</div>
+        <div style="flex:1">
+          <div style="color:#E0D8C8;font-size:14px;font-weight:bold">${r.descricao}</div>
+          <div style="color:#5A6A7A;font-size:11px;margin-top:2px">Todo dia ${r.dia} · ${fmt(r.valor)} · ${o.emoji} ${o.name}</div>
+          <div style="margin-top:4px">${status}</div>
+        </div>
+        <button class="btn-del" onclick="removeRecorrente(${r.id})" title="Remover">✕</button>
+      </div>`;
+    }).join('');
+  } else {
+    wrap.style.display='none';
+  }
+}
+function checkRecorrentesAlert() {
+  // Show badge on nav if there are pending recorrentes
+  const mk = curMonth();
+  const pendentes = state.recorrentes.filter(r=>{
+    return !(r.confirmados||[]).includes(mk) && !(r.ignorados||[]).includes(mk);
+  });
+  const navBtn = document.querySelectorAll('.nav-btn')[5];
+  if(navBtn && pendentes.length>0) {
+    navBtn.innerHTML = `<span class="ni">🔁</span>Fixos <span style="background:#F7C94F;color:#0D1520;border-radius:99px;padding:1px 5px;font-size:9px;font-weight:bold">${pendentes.length}</span>`;
+  } else if(navBtn) {
+    navBtn.innerHTML = '<span class="ni">🔁</span>Fixos';
+  }
 }
 
 // ═══ Init ═════════════════════════════════════════════════════════
